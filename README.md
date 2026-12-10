@@ -1,6 +1,10 @@
 # condition-gitlab-ci
 
 [![Latest Release](https://img.shields.io/github/v/release/SemRels/condition-gitlab-ci?label=version&color=blue)](https://github.com/SemRels/condition-gitlab-ci/releases/latest)
+[![CI](https://github.com/SemRels/condition-gitlab-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/SemRels/condition-gitlab-ci/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/SemRels/condition-gitlab-ci)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/SemRels/condition-gitlab-ci/badge)](https://scorecard.dev/viewer/?uri=github.com/SemRels/condition-gitlab-ci)
+[![REUSE status](https://api.reuse.software/badge/github.com/SemRels/condition-gitlab-ci)](https://api.reuse.software/info/github.com/SemRels/condition-gitlab-ci)
 
 Allows releases only when semrel is running inside GitLab CI.
 
@@ -26,7 +30,7 @@ Images are signed with [cosign](https://github.com/sigstore/cosign) and include 
 
 ```bash
 cosign verify ghcr.io/semrels/condition-gitlab-ci:latest \
-  --certificate-identity-regexp 'https://github.com/SemRels/condition-gitlab-ci/.github/workflows/release.yml.*' \
+  --certificate-identity-regexp 'https://github.com/SemRels/condition-gitlab-ci/.github/workflows/container.yml.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -35,17 +39,13 @@ cosign verify ghcr.io/semrels/condition-gitlab-ci:latest \
 
 ```yaml
 plugins:
-  - name: condition-gitlab-ci
-    path: ~/.semrel/plugins/semrel-plugin-condition-gitlab-ci
-    env:
-      {}
+  - uses: "@semrel/condition-gitlab-ci"
+    phase: condition
 ```
 
-## `SEMREL_PLUGIN_*` variables
+## Options
 
-| Name | Required | Description | Default |
-| --- | --- | --- | --- |
-| _None_ | - | This plugin does not require any `SEMREL_PLUGIN_*` variables. It relies on CI-provided environment state. | - |
+This plugin has no options. It relies on CI-provided environment state.
 
 ## `SEMREL_*` release context used
 
