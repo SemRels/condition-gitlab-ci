@@ -7,12 +7,18 @@ package main
 import (
 	"fmt"
 	"io"
-	"os"
 
 	plugin "github.com/SemRels/condition-gitlab-ci/internal/plugin"
+	"github.com/SemRels/semrel-api/sdk"
 )
 
-const pluginSchemaVersion = 1
+const (
+	pluginName          = "condition-gitlab-ci"
+	pluginSchemaVersion = 1
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
 
 func run(getenv func(string) string, stderr io.Writer) int {
 	return runWithStdout(getenv, io.Discard, stderr)
@@ -41,5 +47,11 @@ func runWithStdout(getenv func(string) string, stdout, stderr io.Writer) int {
 }
 
 func main() {
-	os.Exit(runWithStdout(os.Getenv, os.Stdout, os.Stderr))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Condition:      newConditionServer(),
+	})
 }
