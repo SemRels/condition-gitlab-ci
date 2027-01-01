@@ -9,12 +9,9 @@
 Allows releases only when semrel is running inside GitLab CI.
 
 This plugin is distributed as the standalone Go binary
-`semrel-plugin-condition-gitlab-ci`. Semrel executes the binary as a subprocess,
-provides plugin configuration through `SEMREL_PLUGIN_*` environment variables,
-provides release context through `SEMREL_*` environment variables, reads
-standard output, and treats exit code `0` as success and any non-zero exit code
-as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
-`$PATH`.
+`semrel-plugin-condition-gitlab-ci`. semrel starts the binary and talks to it over the semrel gRPC plugin
+protocol (see [Protocol](#protocol)). Install the binary in
+`~/.semrel/plugins/` or anywhere on your `$PATH`.
 
 ## Installation
 
@@ -70,7 +67,9 @@ This plugin does not consume any `SEMREL_*` release context variables directly.
 ## Example behavior
 
 The plugin checks the CI environment and succeeds when `GITLAB_CI=true`. Outside
-GitLab CI it exits non-zero to stop the release.
+GitLab CI it reports a failure that stops
+the release. In dry-run mode it reports the decision (`allow` or `block`) and
+the reason instead of failing.
 
 ## GitLab CI component
 
@@ -91,6 +90,29 @@ Catalog](https://docs.gitlab.com/ee/ci/components/) requires this project to
 also exist as a GitLab-hosted project with the Catalog feature enabled — the
 `remote:` include above works without that and needs no GitLab account on your
 side.
+
+## Testing locally
+
+Build the plugin and call it through semrel, which starts it the same way a
+release does:
+
+```sh
+task build
+semrel plugin call ./bin/plugin --phase condition
+semrel plugin call ./bin/plugin --phase condition --dry-run --json
+```
+
+`semrel plugin call` prints the plugin output and exits non-zero when the
+condition fails.
+
+## Protocol
+
+This plugin speaks only the semrel gRPC plugin protocol
+([ADR-001](https://github.com/SemRels/semrel/blob/main/docs/adr/ADR-001-grpc-plugin-transport.md),
+hashicorp/go-plugin). It requires semrel 0.33.0 or later; the legacy
+env/stdout/exit-code protocol is no longer supported. Running the binary
+directly prints a hint and exits with code 2; `plugin --version` prints the
+plugin version.
 
 ## License
 
